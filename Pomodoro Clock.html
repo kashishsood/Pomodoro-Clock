@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Clock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f4c2a1, #e8a87c);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 220px;
+            height: 460px;
+            background: rgba(68, 68, 68, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .timer-section {
+            flex: 1;
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 10px;
+            border-radius: 10px;
+        }
+
+        .timer-section.session {
+            border-top: 4px solid #00bcd4;
+        }
+
+        .timer-section.break {
+            border-top: 4px solid #ff5722;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00bcd4;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 10px;
+        }
+
+        .timer-display.break-mode {
+            color: #ff5722;
+        }
+
+        .session-label {
+            font-size: 1.2rem;
+            color: #444;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .controls-section {
+            background: #444;
+            padding: 20px 15px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .time-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .time-control:last-of-type {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 5px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .session-time {
+            color: #00bcd4;
+        }
+
+        .break-time {
+            color: #ff5722;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            width: 25px;
+            height: 25px;
+            border: 1px solid #666;
+            background: #333;
+            color: white;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background: #555;
+            transform: translateY(-1px);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .main-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .main-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .pause-btn {
+            background: #666;
+            color: white;
+        }
+
+        .pause-btn:hover {
+            background: #777;
+        }
+
+        .reset-btn {
+            background: #333;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #444;
+        }
+
+        .divider {
+            height: 1px;
+            background: #666;
+            margin: 15px 0;
+        }
+
+        /* Progress indicator */
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: #00bcd4;
+            transition: width 0.1s linear;
+            border-radius: 0 2px 2px 0;
+        }
+
+        .progress-bar.break-mode {
+            background: #ff5722;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Timer Display Section -->
+        <div class="timer-section session" id="timerSection">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="session-label" id="sessionLabel">Session 1</div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <!-- Session Time Control -->
+            <div class="time-control">
+                <div class="control-group">
+                    <div class="control-label">session time</div>
+                    <div class="time-value session-time" id="sessionTimeDisplay">25 min</div>
+                    <div class="control-buttons">
+                        <button class="control-btn" id="sessionMinus">−</button>
+                        <button class="control-btn" id="sessionPlus">+</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">break time</div>
+                    <div class="time-value break-time" id="breakTimeDisplay">5 min</div>
+                    <div class="control-buttons">
+                        <button class="control-btn" id="breakMinus">−</button>
+                        <button class="control-btn" id="breakPlus">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Main Control Buttons -->
+            <div class="main-buttons">
+                <button class="main-btn pause-btn" id="pauseBtn">Pause</button>
+                <button class="main-btn reset-btn" id="resetBtn">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PomodoroTimer {
+            constructor() {
+                this.sessionTime = 25; // minutes
+                this.breakTime = 5; // minutes
+                this.currentTime = this.sessionTime * 60; // seconds
+                this.isRunning = false;
+                this.isBreakTime = false;
+                this.sessionCount = 1;
+                this.timerInterval = null;
+                this.totalTime = this.sessionTime * 60;
+
+                this.initializeElements();
+                this.setupEventListeners();
+                this.updateDisplay();
+            }
+
+            initializeElements() {
+                this.timerDisplay = document.getElementById('timerDisplay');
+                this.sessionLabel = document.getElementById('sessionLabel');
+                this.timerSection = document.getElementById('timerSection');
+                this.progressBar = document.getElementById('progressBar');
+                this.sessionTimeDisplay = document.getElementById('sessionTimeDisplay');
+                this.breakTimeDisplay = document.getElementById('breakTimeDisplay');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.sessionPlus = document.getElementById('sessionPlus');
+                this.sessionMinus = document.getElementById('sessionMinus');
+                this.breakPlus = document.getElementById('breakPlus');
+                this.breakMinus = document.getElementById('breakMinus');
+            }
+
+            setupEventListeners() {
+                this.pauseBtn.addEventListener('click', () => this.toggleTimer());
+                this.resetBtn.addEventListener('click', () => this.resetTimer());
+                
+                this.sessionPlus.addEventListener('click', () => this.adjustTime('session', 1));
+                this.sessionMinus.addEventListener('click', () => this.adjustTime('session', -1));
+                this.breakPlus.addEventListener('click', () => this.adjustTime('break', 1));
+                this.breakMinus.addEventListener('click', () => this.adjustTime('break', -1));
+            }
+
+            toggleTimer() {
+                if (this.isRunning) {
+                    this.pauseTimer();
+                } else {
+                    this.startTimer();
+                }
+            }
+
+            startTimer() {
+                this.isRunning = true;
+                this.pauseBtn.textContent = 'Pause';
+                this.disableControls();
+                
+                this.timerInterval = setInterval(() => {
+                    this.currentTime--;
+                    this.updateDisplay();
+                    this.updateProgress();
+                    
+                    if (this.currentTime <= 0) {
+                        this.switchMode();
+                    }
+                }, 1000);
+            }
+
+            pauseTimer() {
+                this.isRunning = false;
+                this.pauseBtn.textContent = 'Start';
+                this.enableControls();
+                clearInterval(this.timerInterval);
+            }
+
+            resetTimer() {
+                this.isRunning = false;
+                this.isBreakTime = false;
+                this.sessionCount = 1;
+                this.currentTime = this.sessionTime * 60;
+                this.totalTime = this.sessionTime * 60;
+                
+                clearInterval(this.timerInterval);
+                this.pauseBtn.textContent = 'Start';
+                this.enableControls();
+                this.updateDisplay();
+                this.updateProgress();
+                this.updateModeDisplay();
+            }
+
+            switchMode() {
+                this.isBreakTime = !this.isBreakTime;
+                
+                if (this.isBreakTime) {
+                    this.currentTime = this.breakTime * 60;
+                    this.totalTime = this.breakTime * 60;
+                } else {
+                    this.sessionCount++;
+                    this.currentTime = this.sessionTime * 60;
+                    this.totalTime = this.sessionTime * 60;
+                }
+                
+                this.updateModeDisplay();
+                this.updateDisplay();
+                this.updateProgress();
+            }
+
+            adjustTime(type, delta) {
+                if (this.isRunning) return;
+                
+                if (type === 'session') {
+                    this.sessionTime = Math.max(1, this.sessionTime + delta);
+                    if (!this.isBreakTime) {
+                        this.currentTime = this.sessionTime * 60;
+                        this.totalTime = this.sessionTime * 60;
+                    }
+                } else {
+                    this.breakTime = Math.max(1, this.breakTime + delta);
+                    if (this.isBreakTime) {
+                        this.currentTime = this.breakTime * 60;
+                        this.totalTime = this.breakTime * 60;
+                    }
+                }
+                
+                this.updateDisplay();
+                this.updateProgress();
+            }
+
+            updateDisplay() {
+                const minutes = Math.floor(this.currentTime / 60);
+                const seconds = this.currentTime % 60;
+                
+                this.timerDisplay.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                this.sessionTimeDisplay.textContent = `${this.sessionTime} min`;
+                this.breakTimeDisplay.textContent = `${this.breakTime} min`;
+                
+                this.updateModeDisplay();
+            }
+
+            updateModeDisplay() {
+                if (this.isBreakTime) {
+                    this.sessionLabel.textContent = 'Break!';
+                    this.timerSection.className = 'timer-section break';
+                    this.timerDisplay.className = 'timer-display break-mode';
+                    this.progressBar.className = 'progress-bar break-mode';
+                } else {
+                    this.sessionLabel.textContent = `Session ${this.sessionCount}`;
+                    this.timerSection.className = 'timer-section session';
+                    this.timerDisplay.className = 'timer-display';
+                    this.progressBar.className = 'progress-bar';
+                }
+            }
+
+            updateProgress() {
+                const progress = ((this.totalTime - this.currentTime) / this.totalTime) * 100;
+                this.progressBar.style.width = `${progress}%`;
+            }
+
+            disableControls() {
+                this.sessionPlus.disabled = true;
+                this.sessionMinus.disabled = true;
+                this.breakPlus.disabled = true;
+                this.breakMinus.disabled = true;
+            }
+
+            enableControls() {
+                this.sessionPlus.disabled = false;
+                this.sessionMinus.disabled = false;
+                this.breakPlus.disabled = false;
+                this.breakMinus.disabled = false;
+            }
+        }
+
+        // Initialize the Pomodoro Timer
+        const pomodoroTimer = new PomodoroTimer();
+    </script>
+</body>
+</html>
